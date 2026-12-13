@@ -1,0 +1,58 @@
+=== py ===
+Python 3.12.3
+=== deps ===
+pytest 9.2.0 | pytest-randomly ok | xdist 3.9.0
+=== pgserver/db ===
+本单无外部数据库依赖（全部接口桩）
+=== sha256sum -c ===
+OK=30
+=== verify ===
+/home/a/ub2835b/verify.py:30: SyntaxWarning: invalid escape sequence '\['
+  """输出形如 `[PASS] [AC1] 断言名 实测值`。
+
+--- AC1 冒烟套件 15 分钟内跑完 ---
+[PASS] [AC1] smoke 退出码为 0 实测 rc=0
+[PASS] [AC1] smoke 通过 16 条（链式 5 + 契约 6 + 关键 5） 实测 passed=16 failed=0
+[PASS] [AC1] smoke 耗时低于 900 秒（15 分钟） 实测 elapsed=5.73s budget=900s 占用=0.64%
+[PASS] [AC1] 计时日志落盘且含 ELAPSED 行 日志=report/smoke_chain.log 记录耗时=1.12s
+[PASS] [AC1] 第二条路径：独立数日志里的 PASSED 行，与汇总行一致 日志里 PASSED 行数=16 汇总行=16
+
+--- AC2 缺 case_id 时收集阶段报错 ---
+[PASS] [AC2] 未删 case_id 时可正常收集 实测 rc=0
+[PASS] [AC2] 删掉 1 处 case_id 后收集失败且退出码为 4 实测 rc=4（pytest 收集错误固定为 4）
+[PASS] [AC2] 报错文本指出文件路径 含 tests/loop3/test_loop3.py=True
+[PASS] [AC2] 报错文本指出用例名 含 test_loop3_05=True
+[PASS] [AC2] 报错计数恰为 1 个 实测缺失数=1
+[PASS] [AC2] 第二条路径：换一条用例再删，报错里的用例名随之改变 换用例后 rc=4 错误行报 loop1_07=True 不再报 loop3_05=True（首次确实报过 loop3_05=True）
+[PASS] [AC2] 两次都只报 1 个缺失，且报的是各自被删的那一条 第一次=1 第二次=1
+[PASS] [AC2] 全称覆盖：8 条用例逐条删除后逐个都被报出，且报出的正是被删那一条 8/8 逐条通过 逐对象读数={'UAT-CHAIN-03': 'ok', 'UAT-CONTRACT-02': 'ok', 'UAT-LOOP1-07': 'ok', 'UAT-LOOP2-04': 'ok', 'UAT-LOOP3-05': 'ok', 'UAT-LOOP4-09': 'ok', 'UAT-SALES-01': 'ok', 'UAT-SLOW-06': 'ok'}
+  （副本留在 /tmp/e2e046_ac2_kz_s54z0，未删除）
+
+--- AC3 CSV 行数等于收集到的用例数 ---
+[PASS] [AC3] 重建用例清单后行数仍为 75（gen 幂等） gen rc=0 输出=CASES 75 (chain 5 + contract 6 + loops loop1:12,loop2:12,loo
+[PASS] [AC3] CSV 数据行数等于 pytest 收集数 75 条 实测 CSV=75 收集=75
+[PASS] [AC3] CSV 行数等于收集数（两者直接相等） CSV=75 收集=75 差=0
+[PASS] [AC3] 边界：差值为 0 才通过，差 1 必须判不等 实测差=0 反例 74 与 75 差=1
+[PASS] [AC3] case_id 无重复（去重后仍为 75） 去重后=75 总行数=75
+[PASS] [AC3] CSV 含 5 列 case_id/套件/框架/文件路径/最近平均耗时 实测列=case_id,suite,framework,path,avg_ms_recent 期望列=case_id,suite,framework,path,avg_ms_recent
+[PASS] [AC3] 平均耗时列已填充（来自上次运行） 已填 75 / 75 行
+
+--- AC4 4 worker 并发 + 随机顺序连续 3 次通过 ---
+[PASS] [AC4] 不传 -n 时默认就是 4 个 worker 实测默认 WORKERS=4（期望 4）
+[PASS] [AC4] 连续 3 次 full 全部 75/75 通过 逐次 rc/passed/failed=1:0/75/0 2:0/75/0 3:0/75/0
+[PASS] [AC4] 每次都有 4 个 worker 参与 逐次 WORKERS=4,4,4
+[PASS] [AC4] 每次 75 条用例各有独立 run_id（不共享执行状态） 逐次 RUN_IDS=75,75,75
+[PASS] [AC4] 单次耗时远低于 900 秒 逐次 elapsed=5.42s,4.98s,5.03s
+[PASS] [AC4] 第二条路径：直接数各 worker 日志行，去重后恰好 75 条 run_id 各 worker 行数={'tsv.gw2': 13, 'tsv.gw3': 19, 'tsv.gw0': 22, 'tsv.gw1': 21} 去重后 run_id=75
+
+--- [范围] 七个套件独立跑通 + 随机化生效 ---
+[PASS] [范围] 7 个套件全部 rc=0 且条数与预期一致 实测 smoke=16/16 loop1=12/12 loop2=12/12 loop3=11/11 loop4=11/11 sales=10/10 full=75/75
+[PASS] [范围] 用例执行顺序按文件交错（pytest-randomly 生效） 文件种类=8 相邻去重后段数=44 首 4 段=tests/loop4/test_loop4.py,tests/smoke/test_chain.py,tests/loop4/test_loop4.py,tests/smoke/test_chain.py
+
+--- [保密] PII 扫描 hits 必须为 0 ---
+scanned=28 hits=0
+[PASS] [保密] PII 扫描确实扫到了文件（scanned > 0，否则 hits=0 无意义） scanned=28
+[PASS] [保密] PII hits 必须为 0（包内 DATA_PROVENANCE 声明即以此为准） scanned=28 hits=0
+[PASS] [保密] 反证：邮箱正则能命中真邮箱，且不把 pytest 装饰器串误判为邮箱 真邮箱命中=True 装饰器串误报=False
+
+SUMMARY 31/31 PASS  |  FAIL 0  |  总耗时 76.87s
