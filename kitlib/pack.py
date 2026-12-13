@@ -11,7 +11,10 @@ import sys
 import zipfile
 
 SKIP_DIRS = {"__pycache__", ".git", "report", ".pytest_cache", ".hypothesis",
-             "_frames"}
+             "_frames",
+             # dist/ 是打包产物目录：不排除的话重打包会把上一版 zip 套进新 zip，
+             # 体积随轮次膨胀（实测第 2 轮混进 dist/s4e2e046.zip 自己）。
+             "dist"}
 SKIP_FILES = {"SHA256SUMS.txt"}
 # 不进 SHA256SUMS **但仍在 zip 里**的文件：xlsx 是 zip、条目带本地时间与
 # create_system，openpyxl 每次写出的字节都不同（实测重跑 gen 后恰好 1 条不一致）。

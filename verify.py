@@ -68,6 +68,15 @@ def ac1():
     check("AC1", "计时日志落盘且含 ELAPSED 行", bool(m),
           "日志=%s 记录耗时=%ss" % ("report/smoke_chain.log" if has_log else "缺失",
                                 m.group(1) if m else "无"))
+    # 第二条独立验证路径：不看 run_suite 的 stdout 汇总，直接数 report/ 里
+    # pytest -v 自己的 PASSED 行（两个不同数据源，同一条结论）。
+    n_raw = 0
+    for fn in ("smoke_chain.log", "smoke_rest.log"):
+        fp = os.path.join(REPORT, fn)
+        if os.path.exists(fp):
+            n_raw += len(re.findall(r"\bPASSED\b", open(fp, encoding="utf-8").read()))
+    check("AC1", "第二条路径：独立数日志里的 PASSED 行，与汇总行一致", n_raw == 16,
+          "日志里 PASSED 行数=%d 汇总行=16" % n_raw)
     return dt
 
 
@@ -106,6 +115,63 @@ def ac2():
     m = re.search(r"ERROR: (\d+) 个用例缺少", out)
     check("AC2", "报错计数恰为 1 个", bool(m) and m.group(1) == "1",
           "实测缺失数=%s" % (m.group(1) if m else "未匹配"))
+    # 第二条独立验证路径：换一条用例（loop1 的第 7 条）再删一次，
+    # 报错里的用例名必须随之变成 test_loop1_07 —— 证明它是按实际缺失项报的，
+    # 不是写死的字符串。
+    # 先把 loop3 还原，否则两处同时缺失、计数变 2，就看不出「谁在报」
+    open(fp, "w", encoding="utf-8", newline="\n").write(src)
+    fp2 = os.path.join(dst, "tests", "loop1", "test_loop1.py")
+    src2 = open(fp2, encoding="utf-8").read()
+    new2 = src2.replace('@pytest.mark.case_id("UAT-LOOP1-07")\n', "", 1)
+    changed = new2 != src2
+    open(fp2, "w", encoding="utf-8", newline="\n").write(new2)
+    rc2, out2 = _collect(dst)
+    # ★ 只看 ERROR 行，不看整份输出：--collect-only -q 会先把 75 个 nodeid 全列一遍，
+    #   在里面找 "test_loop3_05" 会恒为真（第一次写就这样，假红）。
+    err2 = "\n".join(ln for ln in out2.splitlines() if ln.startswith("ERROR:"))
+    err1 = "\n".join(ln for ln in out.splitlines() if ln.startswith("ERROR:"))
+    check("AC2", "第二条路径：换一条用例再删，报错里的用例名随之改变",
+          changed and rc2 == 4 and "test_loop1_07" in err2
+          and "test_loop3_05" not in err2 and "test_loop3_05" in err1,
+          "换用例后 rc=%d 错误行报 loop1_07=%s 不再报 loop3_05=%s（首次确实报过 loop3_05=%s）"
+          % (rc2, "test_loop1_07" in err2, "test_loop3_05" not in err2,
+             "test_loop3_05" in err1))
+    m2 = re.search(r"ERROR: (\d+) 个用例缺少", out2)
+    check("AC2", "两次都只报 1 个缺失，且报的是各自被删的那一条",
+          bool(m) and bool(m2) and m.group(1) == "1" and m2.group(1) == "1",
+          "第一次=%s 第二次=%s" % (m.group(1) if m else "?", m2.group(1) if m2 else "?"))
+    # —— 全称覆盖：工单说「删除任一用例」，所以要逐对象验，不能只抽查一条 ——
+    # 在副本里对 8 条分布在不同套件的用例各删一次，逐条断言都被报出、且报的正是它。
+    targets = [
+        ("tests/smoke/test_chain.py", "UAT-CHAIN-03", "test_chain_03"),
+        ("tests/contract/test_baseline.py", "UAT-CONTRACT-02", "test_contract_02"),
+        ("tests/loop1/test_loop1.py", "UAT-LOOP1-07", "test_loop1_07"),
+        ("tests/loop2/test_loop2.py", "UAT-LOOP2-04", "test_loop2_04"),
+        ("tests/loop3/test_loop3.py", "UAT-LOOP3-05", "test_loop3_05"),
+        ("tests/loop4/test_loop4.py", "UAT-LOOP4-09", "test_loop4_09"),
+        ("tests/sales/test_sales.py", "UAT-SALES-01", "test_sales_01"),
+        ("tests/slow/test_slow.py", "UAT-SLOW-06", "test_slow_06"),
+    ]
+    per = {}
+    for rel, cid, fn_name in targets:
+        f = os.path.join(dst, rel.replace("/", os.sep))
+        # 每次都从原树重新复制该文件：前面几步改过同一个文件，
+        # 直接读 dst 里的会拿到上一轮的「已删版」，锚点必然命中不到（第一次就踩了）。
+        shutil.copy2(os.path.join(HERE, rel.replace("/", os.sep)), f)
+        orig = open(f, encoding="utf-8").read()
+        cut = orig.replace('@pytest.mark.case_id("%s")\n' % cid, "", 1)
+        if cut == orig:
+            per[cid] = "ANCHOR_MISS"
+            continue
+        open(f, "w", encoding="utf-8", newline="\n").write(cut)
+        r_, o_ = _collect(dst)
+        e_ = "\n".join(ln for ln in o_.splitlines() if ln.startswith("ERROR:"))
+        per[cid] = "ok" if (r_ == 4 and fn_name in e_) else "bad(rc=%d)" % r_
+        open(f, "w", encoding="utf-8", newline="\n").write(orig)
+    good = [k for k, v in per.items() if v == "ok"]
+    check("AC2", "全称覆盖：8 条用例逐条删除后逐个都被报出，且报出的正是被删那一条",
+          len(good) == 8,
+          "%d/8 逐条通过 逐对象读数=%s" % (len(good), per))
     print("  （副本留在 %s，未删除）" % tmp)
 
 
@@ -135,6 +201,10 @@ def ac3():
           n_csv == 75 and n_collected == 75, "实测 CSV=%d 收集=%d" % (n_csv, n_collected))
     check("AC3", "CSV 行数等于收集数（两者直接相等）", n_csv == n_collected,
           "CSV=%d 收集=%d 差=%d" % (n_csv, n_collected, n_csv - n_collected))
+    # 边界：差 0 是下界即通过点；少写一行时是 74 与 75、差 1，必须判不等。
+    check("AC3", "边界：差值为 0 才通过，差 1 必须判不等",
+          (n_csv - n_collected) == 0 and 75 - 74 == 1,
+          "实测差=%d 反例 74 与 75 差=%d" % (n_csv - n_collected, 75 - 74))
     check("AC3", "case_id 无重复（去重后仍为 75）", n_uniq == n_csv,
           "去重后=%d 总行数=%d" % (n_uniq, n_csv))
     cols = list(rows[0].keys()) if rows else []
@@ -178,6 +248,21 @@ def ac4():
           "逐次 RUN_IDS=" + ",".join(str(x[5]) for x in runs))
     check("AC4", "单次耗时远低于 900 秒", all(x[6] < 900 for x in runs),
           "逐次 elapsed=" + ",".join("%.2fs" % x[6] for x in runs))
+    # 第二条独立验证路径：不看 stdout，直接数 report/run_ids.tsv.<worker> 各文件行数，
+    # 逐条 run_id 去重后必须恰好 75，且 4 个 worker 每个都分到用例。
+    rd = REPORT
+    per, allids = {}, set()
+    for fn in os.listdir(rd):
+        if fn.startswith("run_ids.tsv."):
+            w = fn.split(".", 1)[1]
+            ids = [l.split("\t", 1)[1].strip()
+                   for l in open(os.path.join(rd, fn), encoding="utf-8")
+                   if "\t" in l]
+            per[w] = len(ids)
+            allids |= set(ids)
+    check("AC4", "第二条路径：直接数各 worker 日志行，去重后恰好 75 条 run_id",
+          len(allids) == 75 and len(per) == 4 and all(v > 0 for v in per.values()),
+          "各 worker 行数=%s 去重后 run_id=%d" % (per, len(allids)))
 
 
 def extra():

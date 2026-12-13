@@ -9,7 +9,7 @@
 python --version            # Python 3.11.7
 pip install -r requirements.txt
 python tools/gen.py         # CASES 75 (chain 5 + contract 6 + loops loop1:12,loop2:12,loop3:11,loop4:11,sales:10 + slow 8)
-python verify.py            # SUMMARY 22/22 PASS
+python verify.py            # SUMMARY 28/28 PASS
 python tools/mutate.py      # MUTATION SUMMARY CAUGHT 7 / MISSED 0 / INVALID 0 / WEAK 0
 ```
 
@@ -31,6 +31,7 @@ tests/loop3/test_loop3.py 与用例名 test_loop3_05、缺失计数恰为 1。
 实际输出原文：[PASS] AC2 报错文本指出文件路径 含 tests/loop3/test_loop3.py=True
 实际输出原文：[PASS] AC2 报错文本指出用例名 含 test_loop3_05=True
 实际输出原文：[PASS] AC2 报错计数恰为 1 个 实测缺失数=1
+实际输出原文：[PASS] AC2 全称覆盖：8 条用例逐条删除后逐个都被报出，且报出的正是被删那一条 8/8 逐条通过 逐对象读数={'UAT-CHAIN-03': 'ok', 'UAT-CONTRACT-02': 'ok', 'UAT-LOOP1-07': 'ok', 'UAT-LOOP2-04': 'ok', 'UAT-LOOP3-05': 'ok', 'UAT-LOOP4-09': 'ok', 'UAT-SALES-01': 'ok', 'UAT-SLOW-06': 'ok'}
 
 AC3 原文：用例清单 CSV 行数等于收集到的用例数
 判定方式：两条独立来源互校——CSV 文件本身的行数，与 pytest 现场 --collect-only 数出的
