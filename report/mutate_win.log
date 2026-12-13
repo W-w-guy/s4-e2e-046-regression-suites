@@ -1,12 +1,14 @@
-交付树快照 3143124b2a7a1b95
+交付树快照 d14cc9c1adfd0cd4
 （下面每条 CAUGHT 都是我把实现故意改坏、测试正确地变红了；要看的是 MISSED / INVALID / WEAK）
-[CAUGHT] M1 去掉收集期 case_id 校验 -> 测试正确地变红了（4 条 FAIL，含 [FAIL] AC2 删掉 1 处 case_id 后收集失败且退出码为 4 实测 rc=0（pytest 收集错误固定为 4））
-[CAUGHT] M2 smoke 不选关键用例 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] AC1 smoke 通过 16 条（链式 5 + 契约 6 + 关键 5） 实测 passed=11 failed=0）
-[CAUGHT] M3 清单去掉耗时列 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] AC3 CSV 含 5 列 case_id/套件/框架/文件路径/最近平均耗时 实测列=case_id,suite,frame）
-[CAUGHT] M4 默认 worker 数改 1 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] AC4 不传 -n 时默认就是 4 个 worker 实测默认 WORKERS=1（期望 4））
-[CAUGHT] M5 run_id 固定不变 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] AC4 每次 75 条用例各有独立 run_id（不共享执行状态） 逐次 RUN_IDS=4,4,4）
-[CAUGHT] M6 冒烟预算改 1 秒 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] AC1 smoke 耗时低于 900 秒（15 分钟） 实测 elapsed=6.61s budget=900s 占用=0.7）
-[CAUGHT] M7 CSV 少写一行 -> 测试正确地变红了（3 条 FAIL，含 [FAIL] AC3 CSV 数据行数等于 pytest 收集数 75 条 实测 CSV=74 收集=75）
+[CAUGHT] M1 去掉收集期 case_id 校验 -> 测试正确地变红了（5 条 FAIL，含 [FAIL] [AC2] 删掉 1 处 case_id 后收集失败且退出码为 4 实测 rc=0（pytest 收集错误固定为 4））
+[CAUGHT] M2 smoke 不选关键用例 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] [AC1] smoke 通过 16 条（链式 5 + 契约 6 + 关键 5） 实测 passed=11 failed=0）
+[CAUGHT] M3 清单去掉耗时列 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] [AC3] CSV 含 5 列 case_id/套件/框架/文件路径/最近平均耗时 实测列=case_id,suite,fra）
+[CAUGHT] M4 默认 worker 数改 1 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] [AC4] 不传 -n 时默认就是 4 个 worker 实测默认 WORKERS=1（期望 4））
+[CAUGHT] M5 run_id 固定不变 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] [AC4] 每次 75 条用例各有独立 run_id（不共享执行状态） 逐次 RUN_IDS=4,4,4）
+[CAUGHT] M6 冒烟预算改 1 秒 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] [AC1] smoke 耗时低于 900 秒（15 分钟） 实测 elapsed=5.50s budget=900s 占用=0）
+[CAUGHT] M7 CSV 少写一行 -> 测试正确地变红了（3 条 FAIL，含 [FAIL] [AC3] CSV 数据行数等于 pytest 收集数 75 条 实测 CSV=74 收集=75）
+[CAUGHT] M8 邮箱正则永不匹配（检查器失明） -> 测试正确地变红了（1 条 FAIL，含 [FAIL] [保密] 反证：邮箱正则能命中真邮箱，且不把 pytest 装饰器串误判为邮箱 真邮箱命中=False 装饰器串误报=Fals）
+[CAUGHT] M9 邮箱正则放宽到会误报装饰器串 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] [保密] PII hits 必须为 0（包内 DATA_PROVENANCE 声明即以此为准） scanned=28 hits）
 
-MUTATION SUMMARY CAUGHT 7 / MISSED 0 / INVALID 0 / WEAK 0 （共 7 条）
-交付树未被改动：是（3143124b2a7a1b95）
+MUTATION SUMMARY CAUGHT 9 / MISSED 0 / INVALID 0 / WEAK 0 （共 9 条）
+交付树未被改动：是（d14cc9c1adfd0cd4）

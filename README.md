@@ -17,9 +17,21 @@ python tools/gen.py                    # 生成用例文件与清单（幂等）
 python run_suite.py --suite smoke      # 发版闸门，约 5.5 秒
 python run_suite.py --suite loop1      # 单个闭环
 python run_suite.py --suite full       # 全部用例，4 worker 并发
-python verify.py                       # 四条 AC 自检（约 55 秒）
-python tools/mutate.py                 # 变异测试（约 3 分钟）
+python verify.py                       # 四条 AC + 保密项自检，共 31 条断言（约 75 秒）
+python tools/mutate.py                 # 变异测试 9 条（约 4 分钟）
 ```
+
+## 自检覆盖
+
+`verify.py` 共 31 条断言：AC1 5 条、AC2 8 条、AC3 7 条、AC4 6 条，
+另加 [范围] 2 条（七套件独立跑通、顺序确实被打乱）与 [保密] 3 条
+（PII 扫描 scanned>0 且 hits=0，并配一条「正则真有判别力」的反证）。
+
+`tools/mutate.py` 有 9 条变异，覆盖收集期校验、套件选择、清单列、worker 默认值、
+run_id 唯一性、预算阈值、CSV 行数，以及 PII 扫描器的两种失效方向
+（正则永不匹配 / 正则放宽到误报）。每条都必须让 verify 变红；
+MISSED、INVALID、WEAK 任一非零即整体失败。
+
 
 ## 七个套件与时间预算
 

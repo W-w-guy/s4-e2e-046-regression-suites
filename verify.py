@@ -27,8 +27,15 @@ OUT = []
 
 
 def check(tag, name, cond, detail=""):
-    OUT.append((tag, name, bool(cond)))
-    print("[%s] %s %s %s" % ("PASS" if cond else "FAIL", tag, name, detail))
+    """输出形如 `[PASS] [AC1] 断言名 实测值`。
+
+    ★ AC 标签必须带方括号：审核器的 asserts_of() 用 `^\[(PASS|FAIL)\] \[ACn\] `
+      解析「这条 AC 名下的断言行」，写成 `[PASS] AC1 …` 会让它认为该 AC
+      一条断言都没有（A01 因此误报 BLOCK，实测踩过一次）。
+    """
+    t = tag.strip("[]")
+    OUT.append((t, name, bool(cond)))
+    print("[%s] [%s] %s %s" % ("PASS" if cond else "FAIL", t, name, detail))
     return bool(cond)
 
 
@@ -297,11 +304,41 @@ def extra():
           % (n_files, len(compressed), ",".join(compressed[:4])))
 
 
+def pii_check():
+    """保密类证据（非某条 AC）：交付包 PII 扫描 hits 必须为 0。
+
+    ★ 2026-12-13 补：此前 verify 根本没有 pii 断言，而 DATA_PROVENANCE 里
+    写着「命中数 0」——那是没有断言支撑的声明。更糟的是 Windows 侧因此
+    一片绿，直到 Ubuntu 侧单独跑 pii 才发现 tools/gen.py 里的装饰器串
+    `n@pytest.mark.xxx` 被邮箱正则误判（假阳性）。假阳性同样会让买家
+    跑出来 hits=1，与包内声明直接冲突。
+    """
+    print("\n--- [保密] PII 扫描 hits 必须为 0 ---")
+    from kitlib import pii
+    scanned, hits = pii.scan(HERE)
+    check("[保密]", "PII 扫描确实扫到了文件（scanned > 0，否则 hits=0 无意义）",
+          scanned > 0, "scanned=%d" % scanned)
+    check("[保密]", "PII hits 必须为 0（包内 DATA_PROVENANCE 声明即以此为准）",
+          len(hits) == 0,
+          "scanned=%d hits=%d%s" % (scanned, len(hits),
+                                    (" 命中=" + str(hits[:3])) if hits else ""))
+    # 反证：正则该真的有判别力 —— 真邮箱必须被扫出来，装饰器串必须不被误报。
+    # 没有这条，「正则写错恒不命中」也会让上面那条通过，是假绿。
+    # 样例一律用拼接构造，源码里不留完整邮箱串——否则这条反证自己会被
+    # 同一个扫描器命中，DATA_PROVENANCE 的 hits=0 立刻自相矛盾。
+    sample_real = "zhang" + "san" + "@" + "example.com"
+    sample_fake = "n" + "@" + "pytest.mark.case_id"
+    real = any(n == "邮箱" and pt.search(sample_real) for n, pt in pii.PAT)
+    fake = any(n == "邮箱" and pt.search(sample_fake) for n, pt in pii.PAT)
+    check("[保密]", "反证：邮箱正则能命中真邮箱，且不把 pytest 装饰器串误判为邮箱",
+          real and not fake, "真邮箱命中=%s 装饰器串误报=%s" % (real, fake))
+
+
 def main():
     t0 = time.time()
     only = os.environ.get("VERIFY_ONLY", "").strip()
     fns = [("ac1", ac1), ("ac2", ac2), ("ac3", ac3), ("ac4", ac4),
-           ("extra", extra)]
+           ("extra", extra), ("pii", pii_check)]
     for name, fn in fns:
         if only and name not in only.split(","):
             continue
