@@ -1,0 +1,22 @@
+{
+ "pid": 2835,
+ "code": "S4-E2E-046",
+ "loops": [
+  "loop1",
+  "loop2",
+  "loop3",
+  "loop4",
+  "sales"
+ ],
+ "loop_titles": {
+  "loop1": "会员数据",
+  "loop2": "SOP",
+  "loop3": "需求成交",
+  "loop4": "小程序回流",
+  "sales": "招商"
+ },
+ "per_loop": 12,
+ "contract_baseline": 6,
+ "chain_steps": 5,
+ "slow": 8
+}

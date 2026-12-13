@@ -1,0 +1,7 @@
+_*
+__pycache__/
+.pytest_cache/
+*.pyc
+report/
+dist/
+.run_suite.lock
