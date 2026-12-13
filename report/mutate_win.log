@@ -1,0 +1,13 @@
+交付树快照 b19c1e6e35a4bd53
+（下面每条 CAUGHT 都是我把实现故意改坏、测试正确地变红了；要看的是 MISSED / INVALID）
+[CAUGHT] M1 去掉收集期 case_id 校验 -> AC2 应变红 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] AC2 删掉 1 处 case_id 后收集失败且退出码为 4 实测 rc=0（pytest 收集错误固定为 4））
+[CAUGHT] M2 smoke 不选关键用例 -> AC1 条数应变红 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] AC1 smoke 通过 16 条（链式 5 + 契约 6 + 关键 5） 实测 passed=11 failed=0）
+[CAUGHT] M3 清单去掉耗时列 -> AC3 列数应变红 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] AC3 CSV 含 5 列 case_id/套件/框架/文件路径/最近平均耗时 实测列=case_id,suite,frame）
+[CAUGHT] M4 默认 worker 数改 1 -> AC4 WORKERS 应变红 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] AC4 不传 -n 时默认就是 4 个 worker 实测默认 WORKERS=1（期望 4））
+[CAUGHT] M5 run_id 固定不变 -> AC4 独立 run_id 应变红 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] AC4 每次 75 条用例各有独立 run_id（不共享执行状态） 逐次 RUN_IDS=4,4,4）
+[CAUGHT] M6 冒烟预算改 1 秒 -> AC1 时间断言应变红 -> 测试正确地变红了（1 条 FAIL，含 [FAIL] AC1 smoke 耗时低于 900 秒（15 分钟） 实测 elapsed=5.68s budget=900s 占用=0.6）
+[CAUGHT] M7 CSV 少写一行 -> AC3 行数应变红 -> 测试正确地变红了（2 条 FAIL，含 [FAIL] AC3 CSV 数据行数等于 pytest 收集数 75 条 实测 CSV=74 收集=75）
+
+MUTATION SUMMARY CAUGHT 7 / MISSED 0 / INVALID 0 / WEAK 0 （共 7 条）
+交付树未被改动：是（b19c1e6e35a4bd53）
+副本目录：C:\Users\MSI\AppData\Local\Temp\e2e046_mut_ubh_by7e

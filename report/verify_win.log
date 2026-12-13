@@ -1,0 +1,36 @@
+
+--- AC1 冒烟套件 15 分钟内跑完 ---
+[PASS] AC1 smoke 退出码为 0 实测 rc=0
+[PASS] AC1 smoke 通过 16 条（链式 5 + 契约 6 + 关键 5） 实测 passed=16 failed=0
+[PASS] AC1 smoke 耗时低于 900 秒（15 分钟） 实测 elapsed=5.72s budget=900s 占用=0.64%
+[PASS] AC1 计时日志落盘且含 ELAPSED 行 日志=report/smoke_chain.log 记录耗时=1.45s
+
+--- AC2 缺 case_id 时收集阶段报错 ---
+[PASS] AC2 未删 case_id 时可正常收集 实测 rc=0
+[PASS] AC2 删掉 1 处 case_id 后收集失败且退出码为 4 实测 rc=4（pytest 收集错误固定为 4）
+[PASS] AC2 报错文本指出文件路径 含 tests/loop3/test_loop3.py=True
+[PASS] AC2 报错文本指出用例名 含 test_loop3_05=True
+[PASS] AC2 报错计数恰为 1 个 实测缺失数=1
+  （副本留在 C:\Users\MSI\AppData\Local\Temp\e2e046_ac2_5euja9zv，未删除）
+
+--- AC3 CSV 行数等于收集到的用例数 ---
+[PASS] AC3 重建用例清单后行数仍为 75（gen 幂等） gen rc=0 输出=CASES 75 (chain 5 + contract 6 + loops loop1:12,loop2:12,loo
+[PASS] AC3 CSV 数据行数等于 pytest 收集数 75 条 实测 CSV=75 收集=75
+[PASS] AC3 CSV 行数等于收集数（两者直接相等） CSV=75 收集=75 差=0
+[PASS] AC3 case_id 无重复（去重后仍为 75） 去重后=75 总行数=75
+[PASS] AC3 CSV 含 5 列 case_id/套件/框架/文件路径/最近平均耗时 实测列=case_id,suite,framework,path,avg_ms_recent 期望列=case_id,suite,framework,path,avg_ms_recent
+[PASS] AC3 平均耗时列已填充（来自上次运行） 已填 75 / 75 行
+
+--- AC4 4 worker 并发 + 随机顺序连续 3 次通过 ---
+[PASS] AC4 不传 -n 时默认就是 4 个 worker 实测默认 WORKERS=4（期望 4）
+[PASS] AC4 连续 3 次 full 全部 75/75 通过 逐次 rc/passed/failed=1:0/75/0 2:0/75/0 3:0/75/0
+[PASS] AC4 每次都有 4 个 worker 参与 逐次 WORKERS=4,4,4
+[PASS] AC4 每次 75 条用例各有独立 run_id（不共享执行状态） 逐次 RUN_IDS=75,75,75
+[PASS] AC4 单次耗时远低于 900 秒 逐次 elapsed=4.24s,4.24s,4.21s
+
+--- [范围] 七个套件独立跑通 + 随机化生效 ---
+[PASS] [范围] 7 个套件全部 rc=0 且条数与预期一致 实测 smoke=16/16 loop1=12/12 loop2=12/12 loop3=11/11 loop4=11/11 sales=10/10 full=75/75
+[FAIL] [范围] 用例执行顺序按文件交错（pytest-randomly 生效） 首 5 个文件=tests/contract/test_baseline.py,tests/loop1/test_loop1.py,tests/contract/test_baseline.py,tests/loop1/test_loop1.py,tests/contract/test_baseline.py
+
+SUMMARY 21/22 PASS  |  FAIL 1  |  总耗时 58.43s
+  FAILED [范围] 用例执行顺序按文件交错（pytest-randomly 生效）
